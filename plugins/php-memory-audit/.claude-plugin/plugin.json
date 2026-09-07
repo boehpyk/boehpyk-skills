@@ -1,0 +1,11 @@
+{
+  "name": "php-memory-audit",
+  "description": "Audits PHP codebases (Symfony/Doctrine, Laravel/Eloquent) for the patterns that cause memory exhaustion and OOM crashes in production",
+  "version": "1.0.0",
+  "author": {
+    "name": "boehpyk"
+  },
+  "homepage": "https://github.com/boehpyk/php-memory-audit",
+  "license": "MIT",
+  "keywords": ["php", "symfony", "doctrine", "laravel", "eloquent", "memory", "performance", "audit"]
+}

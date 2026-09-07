@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "php-memory-audit",
+  "description": "A Claude Code skill that audits PHP codebases for the patterns behind memory exhaustion and OOM crashes in production",
+  "owner": {
+    "name": "boehpyk"
+  },
+  "plugins": [
+    {
+      "name": "php-memory-audit",
+      "description": "Audits a Symfony/Doctrine or Laravel/Eloquent codebase for the patterns that cause memory exhaustion and OOM crashes: full entity hydration, identity maps never cleared in loops, N+1 lazy loads, unescaped LIKE wildcards, uncached per-request queries, flush() inside post-events, and whole files buffered into strings. Produces a prioritized findings report, not edits.",
+      "author": {
+        "name": "boehpyk"
+      },
+      "category": "performance",
+      "source": "./plugins/php-memory-audit"
+    }
+  ]
+}
