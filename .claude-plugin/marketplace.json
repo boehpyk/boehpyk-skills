@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "php-memory-audit",
-  "description": "A Claude Code skill that audits PHP codebases for the patterns behind memory exhaustion and OOM crashes in production",
+  "name": "boehpyk-skills",
+  "description": "Claude Code skills and plugins by boehpyk, mostly for PHP, Symfony and production debugging",
   "owner": {
     "name": "boehpyk"
   },
