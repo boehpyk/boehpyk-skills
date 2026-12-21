@@ -60,5 +60,9 @@ binary `.msg`, which the first version would have read as an empty mail and
 called clean. That last one is the worst kind of bug in a security tool: say
 "I couldn't read this", never "looks fine".
 
+**The first real run finds what tests cannot.** Setup saved the login, but
+the scan still demanded a server name nobody remembers, so Claude had to guess. All tests were green. Now `--imap` alone uses
+the saved login.
+
 **Small one:** after changing a name in one manifest, check the others. The
 author name was updated in `marketplace.json` but not in `plugin.json`.

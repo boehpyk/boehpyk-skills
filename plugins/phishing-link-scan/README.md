@@ -43,6 +43,9 @@ python3 plugins/phishing-link-scan/skills/phishing-link-scan/scripts/scan_mail.p
 Check my inbox for phishing from the last week.
 ```
 
+Claude uses the login you saved. If `~/.netrc` holds several, name the mail server
+to use.
+
 You get a report that sorts flagged messages into phishing, unclear and probably
 fine, with the reasons. Nothing in your mailbox is changed.
 

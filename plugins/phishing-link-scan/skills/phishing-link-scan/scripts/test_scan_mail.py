@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
-from scan_mail import analyse, credentials, from_files, normalise, registrable, save_login, unwrap
+from scan_mail import analyse, credentials, from_files, normalise, registrable, save_login, saved_host, unwrap
 
 
 def scan(html, sender="Shop <news@shop.com>", **headers):
@@ -67,10 +67,20 @@ with tempfile.TemporaryDirectory() as tmp:
 # Saving a login keeps existing entries and refuses to add a second one for the same host
 with tempfile.TemporaryDirectory() as tmp, mock.patch.dict("os.environ", HOME=tmp, USERPROFILE=tmp):
     file = Path(tmp) / ".netrc"
+
+    def host_or_error():
+        try:
+            return saved_host()
+        except SystemExit as e:
+            return str(e)
+
+    assert "--setup" in host_or_error()
     file.write_text("machine other login a password b")  # no newline at the end
     file.chmod(0o600)
+    assert host_or_error() == "other"
     save_login("imap.x.com", "me@x.com", "p-1")
     assert credentials("imap.x.com")[::2] == ("me@x.com", "p-1") and credentials("other")[::2] == ("a", "b")
+    assert "imap.x.com, other" in host_or_error() and "p-1" not in host_or_error()
     before = file.read_text()
     try:
         save_login("imap.x.com", "me@x.com", "p-2")

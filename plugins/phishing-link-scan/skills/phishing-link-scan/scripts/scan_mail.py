@@ -2,7 +2,7 @@
 """Flag phishing links in mail. Read-only, never opens a link. Stdlib only.
 
   scan_mail.py FILE_OR_DIR...                 .eml, .emlx, .mbox, or a directory of them
-  scan_mail.py --imap HOST [--days 7] [--limit 200] [--folder INBOX]
+  scan_mail.py --imap [HOST] [--days 7] [--limit 200] [--folder INBOX]
 
   scan_mail.py --setup                        save an IMAP login (asks for it, then tests it)
 
@@ -361,12 +361,29 @@ def netrc_path():
     return windows if windows.exists() and not dot.exists() else dot
 
 
-def credentials(host):
+def load_netrc():
     path = netrc_path()
     if not path.exists():
         return None
     # Without a path, Python also checks that nobody else can read ~/.netrc.
-    return (netrc.netrc() if path.name == ".netrc" else netrc.netrc(str(path))).authenticators(host)
+    return netrc.netrc() if path.name == ".netrc" else netrc.netrc(str(path))
+
+
+def credentials(host):
+    saved = load_netrc()
+    return saved and saved.authenticators(host)
+
+
+def saved_host():
+    """The only server with a saved login. With several, ask: some may not be mail servers."""
+    saved = load_netrc()
+    hosts = sorted(set(saved.hosts) - {"default"}) if saved else []
+    if not hosts:
+        raise SystemExit(f"No login saved in {netrc_path()}. Run this script with --setup.")
+    if len(hosts) > 1:
+        raise SystemExit(f"Several logins are saved. Pick the mail server with --imap HOST: {', '.join(hosts)}")
+    print(f"Using the saved login for {hosts[0]}", file=sys.stderr)
+    return hosts[0]
 
 
 def connect(host, user, password):
@@ -431,6 +448,7 @@ def setup():
 
 
 def from_imap(host, folder, days, limit):
+    host = host or saved_host()
     login = credentials(host)
     if not login:
         raise SystemExit(f"No entry for {host} in {netrc_path()}. Run this script with --setup.")
@@ -450,7 +468,8 @@ def from_imap(host, folder, days, limit):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="*")
-    ap.add_argument("--imap", metavar="HOST")
+    ap.add_argument("--imap", metavar="HOST", nargs="?", const="",
+                    help="scan a mailbox; HOST may be left out if only one login is saved")
     ap.add_argument("--setup", action="store_true")
     ap.add_argument("--folder", default="INBOX")
     ap.add_argument("--days", type=int, default=7)
@@ -463,14 +482,14 @@ def main():
             raise SystemExit("\nCancelled, nothing was saved.")
         except (OSError, netrc.NetrcParseError) as e:
             raise SystemExit(f"Could not save the login: {e}")
-    if bool(args.paths) == bool(args.imap):
-        ap.error("give either files or --imap HOST")
+    if bool(args.paths) == (args.imap is not None):
+        ap.error("give either files or --imap")
     if args.days < 0 or args.limit < 1:
         ap.error("--days must be 0 or more and --limit at least 1")
 
     # Windows consoles default to a legacy code page that cannot print most subjects.
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
-    source = from_imap(args.imap, args.folder, args.days, args.limit) if args.imap else from_files(args.paths)
+    source = from_imap(args.imap, args.folder, args.days, args.limit) if args.imap is not None else from_files(args.paths)
     results, errors = [], []
     try:
         for ident, raw in source:

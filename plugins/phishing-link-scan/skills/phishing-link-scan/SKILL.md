@@ -36,9 +36,11 @@ python3 <skill-dir>/scripts/scan_mail.py ~/Downloads/message.eml
 A mailbox over IMAP:
 
 ```bash
-python3 <skill-dir>/scripts/scan_mail.py --imap imap.gmail.com --days 7 --limit 200
+python3 <skill-dir>/scripts/scan_mail.py --imap --days 7 --limit 200
 ```
 
+This uses the saved login. If several are saved, the script lists the servers: run
+it again with `--imap HOST`, and ask the user if it is unclear which one is their mail.
 `--folder` picks another folder. If the login is missing, give the user this command
 with the full script path filled in, to run **in their own terminal window**:
 
