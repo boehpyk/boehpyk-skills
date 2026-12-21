@@ -12,6 +12,7 @@ Never paste your password.
 - [Step 4: Create an app password](#step-4-create-an-app-password)
 - [Step 5: Connect your mailbox](#step-5-connect-your-mailbox)
 - [Step 6: Run your first scan](#step-6-run-your-first-scan)
+- [Using Claude Desktop](#using-claude-desktop)
 - [Understanding the report](#understanding-the-report)
 - [If you already clicked a bad link](#if-you-already-clicked-a-bad-link)
 - [Checking one message without connecting a mailbox](#checking-one-message-without-connecting-a-mailbox)
@@ -28,7 +29,8 @@ It only looks. It does not delete, move or answer mail, does not mark anything a
 read, and never opens a link.
 
 **What Claude sees:** the sender, subject and link addresses of your messages, but
-not their full text. If you are not comfortable with that, do not connect your
+not their full text. (A [Gmail connector](#with-a-gmail-connector-quick-first-look) is
+different: with that, Claude reads the text too.) If you are not comfortable with that, do not connect your
 mailbox.
 
 **Which mailboxes work:** Gmail, iCloud, and most others. Outlook.com, Hotmail and
@@ -152,6 +154,46 @@ Why did you flag the message from DHL?
 
 One scan covers up to 200 of the newest messages. If you get more mail than that,
 ask Claude to raise the limit.
+
+## Using Claude Desktop
+
+You can use the desktop app instead of typing `claude` in a terminal. The report and
+the questions you ask are the same.
+
+### With the scanner (most thorough)
+
+1. Open the **Code** tab and start a **local** session. A cloud session runs on another
+   computer and cannot use your saved login.
+2. If you installed the skill in step 3 for your user account, it should be there
+   already: the app and the terminal version share their settings on one computer.
+   To install it from the app, first add the marketplace as in step 3, then click
+   **+** next to the message box, then **Add plugins** (or **Plugins**, then
+   **Browse plugins**).
+3. Connect your mailbox as in step 5. The setup command must run in a terminal window.
+   The app has one built in: press Ctrl + ` (the key above Tab on many keyboards).
+4. Ask Claude to check your inbox, as in step 6.
+
+The Chat and Cowork tabs may not be able to reach your mailbox or saved login. Use the
+Code tab for mailbox scans.
+
+### With a Gmail connector (quick first look)
+
+If you have already connected Gmail to Claude, you can start without an app password:
+
+```
+Use my Gmail connector for a first phishing check of the last week.
+```
+
+Know the difference:
+
+- **It may not see where buttons and links really go.** That is the most important sign
+  of phishing. Claude will tell you if link targets were not checked.
+- **Claude reads the text of your messages.** The scanner shows it only senders,
+  subjects and link addresses.
+
+So a quiet first look does not prove that your mail is safe. If a message looks
+doubtful, save it as a file and have it checked properly, as described in
+[single messages](#checking-one-message-without-connecting-a-mailbox).
 
 ## Understanding the report
 

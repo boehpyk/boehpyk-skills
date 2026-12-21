@@ -1,7 +1,7 @@
 {
   "name": "phishing-link-scan",
   "description": "Scans incoming mail (IMAP or .eml/mbox files) for phishing links, such as links whose domain has nothing to do with the sender",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": {
     "name": "Igor Bulygin"
   },

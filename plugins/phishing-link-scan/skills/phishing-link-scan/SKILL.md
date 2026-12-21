@@ -76,6 +76,33 @@ python.org is missing its certificates: the user should run "Install
 Certificates.command" in the Python folder under Applications. Do not work around
 it by turning verification off, since that would expose the mail password.
 
+### No saved login, but a mail connector is available
+
+Prefer the scanner whenever a login is saved or the user has a message file. If
+neither is there and this session has a mail connector (Gmail, for example), offer
+two choices: run `--setup`, or use the connector for a **first pass**. Tell the user
+that a first pass lets you read message text, which the scanner never shows you.
+
+For a first pass:
+
+1. Use only the connector's search and read tools. Do not label, archive, draft, send
+   or delete. Stay within the period the user asked for.
+2. Pick out messages that push for a login, payment, parcel fee or quick action, or
+   whose sender name does not fit the sender address.
+3. Check what the connector really returned. If it gives the raw message or its HTML
+   and headers, save that as an `.eml` file in a temporary folder, run the scanner on
+   it, and delete the file afterwards. If it gives only readable text, the real link
+   targets are hidden.
+4. For each doubtful message with hidden targets, ask the user to save the original
+   (see above) and run the scanner on that file.
+
+With hidden targets, say in the report: "Link targets were not checked." Do not put
+such a message under "Probably fine" or call it safe: a button's real address is the
+strongest evidence there is, and you have not seen it. Use "Unclear" or "Phishing".
+
+If the script cannot run at all (no Python, or no access to the user's computer or
+mail server, as in a cloud session), say so and offer the first pass or a file check.
+
 ## 2. Judge each message in `suspicious`
 
 The level is a sum of signals, not a verdict. Decide between **phishing**,

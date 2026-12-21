@@ -52,6 +52,13 @@ to use.
 You get a report that sorts flagged messages into phishing, unclear and probably
 fine, with the reasons. Nothing in your mailbox is changed.
 
+### Claude Desktop and mail connectors
+
+The scanner is meant for the desktop app's Code tab, in a local session. If no login is
+saved but a mail connector such as Gmail is available, Claude can offer a first pass
+through that. A first pass may not see real link targets, so it never clears a message.
+See the [guide](GUIDE.md#using-claude-desktop).
+
 ## Checking a single message
 
 Save the message as a file and ask about it:
