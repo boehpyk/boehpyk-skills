@@ -64,5 +64,13 @@ called clean. That last one is the worst kind of bug in a security tool: say
 the scan still demanded a server name nobody remembers, so Claude had to guess. All tests were green. Now `--imap` alone uses
 the saved login.
 
+**A famous domain is not a trustworthy page.** A real fake-webmail message linked to
+Google's file storage, where anyone can upload a page. The scanner rated it high but
+reported only `googleapis.com`, which looks innocent. Evidence has to be shown in
+full, or a correct alarm sounds like a false one.
+
+**Never let "I don't understand this file" become "clean".** A dropped PDF used to be
+counted as a clean mail. It is now listed as not checked.
+
 **Small one:** after changing a name in one manifest, check the others. The
 author name was updated in `marketplace.json` but not in `plugin.json`.

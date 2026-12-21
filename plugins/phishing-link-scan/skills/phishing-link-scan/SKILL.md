@@ -33,6 +33,17 @@ Files (`.eml`, `.emlx`, `.mbox`, or a directory of them):
 python3 <skill-dir>/scripts/scan_mail.py ~/Downloads/message.eml
 ```
 
+**A message dropped into the chat** arrives as a file path or an attachment. Run the
+scanner on that path, quoted, since mail file names often contain spaces. Several files
+can go in one command. The extension does not matter as long as it is the original
+message. If you can see the contents but have no path, look for the attachment where
+this app stores uploads. If it is not there, ask where the file is saved. Do not retype
+a message into a new file: one changed character can alter a link.
+
+If the user drops a file without a question, and it is a mail, treat it as "is this
+legit?". A PDF, screenshot or forwarded text lacks the real links and headers: the
+script lists it in `could_not_scan`, which means "not checked", not "safe".
+
 A mailbox over IMAP:
 
 ```bash
@@ -114,11 +125,20 @@ The level is a sum of signals, not a verdict. Decide between **phishing**,
 | `brand_impersonation` | The name or link uses a brand, the domain is not on the script's short list for it. Could be a real domain missing from the list (a country site, say). |
 | `dmarc_failed`, `spf_and_dkim_failed` | The sender address is probably forged. Forwarding and mailing lists also break these. |
 | `userinfo_in_url`, `ip_address_link`, `dangerous_scheme`, `punycode_domain` | Rare in honest mail. Punycode is normal for truly non-English domains. |
+| `public_hosting_link` | A page on free hosting or file storage, such as `storage.googleapis.com` or `github.io`. Anyone can publish there, so the famous name means nothing. Very bad with a login, "webmail" or "release your messages" story; can be normal for developers and small projects. |
 | `all_links_unrelated_to_sender` | The basic rule, and the noisiest. Newsletters send every link through a mailing service (Mailchimp, SendGrid, HubSpot). A company may also use several domains of its own. |
 | `link_text_shows_sender_but_goes_elsewhere` | Usually click tracking. Suspicious only alongside other signals. |
 
-Two things to keep in mind:
+`links` lists where the links go, most suspicious first, without their parameters. Read
+the whole address: a page called `Webmail.html` or `login` on a strange host says more
+than the domain does.
 
+Three things to keep in mind:
+
+- **Mail "from" the user's own domain** ("example.com Support", mailbox full, failed
+  messages, password expiry) with failed sender checks is a classic forgery. If the
+  scan shows `spf: none`, tell the user their domain has no SPF record and that
+  adding SPF, DKIM and DMARC makes such fakes easier to reject.
 - **A pass is not proof of honesty.** `dmarc=pass` only means the mail really came
   from that domain, and attackers register domains too. They also send through
   real mailing services, so a known tracker is an explanation, not an acquittal.

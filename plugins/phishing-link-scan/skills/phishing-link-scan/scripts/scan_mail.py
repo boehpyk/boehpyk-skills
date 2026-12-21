@@ -30,19 +30,25 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 # ponytail: small hand-picked list instead of the full Public Suffix List.
 # A missing entry merges unrelated sites (a.co.xx and b.co.xx look like one owner).
-# Swap in the PSL if that causes real misses. The second group is shared hosting,
-# where every subdomain belongs to a different person.
+# Swap in the PSL if that causes real misses.
 SUFFIXES = set("""
 co.uk org.uk ac.uk gov.uk me.uk com.au net.au org.au gov.au co.nz org.nz govt.nz
 co.jp ne.jp or.jp co.kr co.in com.br com.mx com.ar com.co com.pe com.tr com.cn com.hk
 com.tw com.sg com.my com.ph com.vn com.ua com.pl com.pt com.es com.ru co.za co.il co.id
 co.th com.cy com.gr com.mt com.eg com.sa com.ng co.ke
 
-github.io gitlab.io pages.dev workers.dev r2.dev web.app firebaseapp.com netlify.app
-vercel.app herokuapp.com onrender.com glitch.me blogspot.com wordpress.com weebly.com
-wixsite.com webflow.io azurewebsites.net web.core.windows.net blob.core.windows.net
-cloudfront.net s3.amazonaws.com ngrok.io ngrok-free.app trycloudflare.com duckdns.org
+blogspot.com wordpress.com
 """.split())
+
+# Free page and file hosting: anyone can publish here, so the well-known name proves nothing.
+HOSTING = set("""
+github.io gitlab.io pages.dev workers.dev r2.dev web.app firebaseapp.com netlify.app
+vercel.app herokuapp.com onrender.com glitch.me weebly.com wixsite.com webflow.io
+azurewebsites.net web.core.windows.net blob.core.windows.net cloudfront.net
+s3.amazonaws.com storage.googleapis.com firebasestorage.googleapis.com sites.google.com
+ngrok.io ngrok-free.app trycloudflare.com duckdns.org
+""".split())
+SUFFIXES |= HOSTING  # every subdomain there belongs to a different person
 
 SHORTENERS = set("""bit.ly tinyurl.com t.co goo.gl ow.ly is.gd buff.ly rebrand.ly cutt.ly
 rb.gy shorturl.at t.ly tiny.cc s.id qrco.de""".split())
@@ -79,6 +85,7 @@ WEIGHTS = {
     "form_in_mail": 3,
     "ip_address_link": 3,
     "malformed_url": 2,
+    "public_hosting_link": 2,           # storage.googleapis.com, github.io...
     "spf_and_dkim_failed": 2,
     "display_name_shows_other_domain": 2,
     "punycode_domain": 2,
@@ -103,6 +110,11 @@ def registrable(host):
         if ".".join(labels[-n:]) in SUFFIXES:
             return ".".join(labels[-n - 1:])
     return ".".join(labels[-2:])
+
+
+def public_hosting(host):
+    return (any(host == h or host.endswith("." + h) for h in HOSTING)
+            or bool(re.search(r"(^|\.)s3[.-][a-z0-9.-]+\.amazonaws\.com$", host)))
 
 
 def to_ascii(host):
@@ -230,7 +242,7 @@ def analyse(msg, ident):
     name, addr = parseaddr(str(msg.get("From", "")))
     name = decoded(name)
     sender = registrable(to_ascii(addr.rpartition("@")[2])) if "@" in addr else ""
-    signals, flagged, unrelated, related = {}, [], set(), 0
+    signals, shown_links, unrelated, related = {}, [], set(), 0
 
     def signal(kind, detail=""):
         details = signals.setdefault(kind, [])
@@ -267,6 +279,8 @@ def analyse(msg, ident):
             why.append("punycode_domain")
         if domain in SHORTENERS:
             why.append("shortened_link")
+        if public_hosting(host) and domain != sender:
+            why.append("public_hosting_link")
         if impersonated(host, domain):
             why.append("brand_impersonation")
         shown = shown_domain(text)
@@ -278,13 +292,13 @@ def analyse(msg, ident):
         else:
             unrelated.add(domain)
         for kind in why:
-            signal(kind, defang(domain))
-        if why:
+            signal(kind, defang(host if kind == "public_hosting_link" else domain))
+        if why or domain != sender:
             entry = {"goes_to": defang(clean(f"{parts.scheme}://{host}{parts.path}", 100)), "why": why}
             if shown:
                 entry["text_shows"] = defang(clean(shown))
-            if entry not in flagged:
-                flagged.append(entry)
+            if entry not in shown_links:
+                shown_links.append(entry)
 
     if unrelated:
         # A friend on Gmail linking to YouTube is normal, so freemail counts for less.
@@ -324,7 +338,7 @@ def analyse(msg, ident):
         "subject": clean(decoded(msg.get("Subject"))),
         "auth": result or "unknown",
         "signals": signals,
-        "flagged_links": flagged[:10],
+        "links": sorted(shown_links, key=lambda e: -len(e["why"]))[:10],
         "unrelated_domains": [defang(clean(d)) for d in sorted(unrelated)[:15]],
     }
 
@@ -497,7 +511,12 @@ def main():
                 errors.append({"id": ident, "error": "unreadable; an Outlook .msg must be saved as .eml first"})
                 continue
             try:
-                results.append(analyse(email.message_from_bytes(raw), ident))
+                msg = email.message_from_bytes(raw)
+                if not any(msg.get(h) for h in ("From", "Subject", "Date", "Received")):
+                    # A PDF, screenshot or saved web page must not come out as a clean mail.
+                    errors.append({"id": ident, "error": "not a mail file: it has no mail headers"})
+                    continue
+                results.append(analyse(msg, ident))
             except Exception as e:  # one broken mail must not hide the rest
                 errors.append({"id": ident, "error": clean(repr(e))})
     except (imaplib.IMAP4.error, OSError, netrc.NetrcParseError) as e:

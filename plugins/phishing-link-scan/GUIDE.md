@@ -229,13 +229,23 @@ Only opening the page is often harmless, but act quickly if you did more:
    - **Thunderbird:** File > Save As.
    - **Outlook:** save it from new Outlook or Outlook in the browser. You need a file
      ending in `.eml`. Files ending in `.msg` do not work.
-2. Ask Claude, with the name and place of your file:
+2. Drag the saved file into the Claude window, next to where you type.
+3. Add a question and press Enter:
 
    ```
-   Is the message in my Downloads folder called message.eml legit?
+   Is this legit?
    ```
 
-A screenshot or copied text is not enough, because the real link addresses are
+You can drop several messages at once. If dropping does not work in your app, tell
+Claude where the file is instead:
+
+```
+Is the message in my Downloads folder called message.eml legit?
+```
+
+Saving and dropping the file is safe. Just do not click anything inside the message.
+
+A PDF, a screenshot or copied text is not enough, because the real link addresses are
 missing from it.
 
 ## If something goes wrong

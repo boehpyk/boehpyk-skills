@@ -1,5 +1,8 @@
 """Self-check: python3 test_scan_mail.py"""
 import email
+import json
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -30,6 +33,16 @@ assert scan('<a href="https://www.paypal.com/x">Log in</a>', "PayPal <service@pa
 # The basic rule: links have nothing to do with the sender
 r = scan('<a href="https://evil.ru/x">Log in</a>')
 assert r["level"] == "medium" and r["unrelated_domains"] == ["evil[.]ru"], r
+assert r["links"] == [{"goes_to": "hxxps://evil[.]ru/x", "why": []}], r
+
+# A fake login page on public storage: the full host must be visible, not just googleapis.com
+r = scan('<a href="https://storage.googleapis.com/bucket/Webmail.html#a@shop.com">Allow Messages</a>')
+assert r["signals"]["public_hosting_link"] == ["storage[.]googleapis[.]com"], r
+assert r["links"][0]["goes_to"] == "hxxps://storage[.]googleapis[.]com/bucket/Webmail[.]html", r
+for host in ("evil.github.io", "b.s3.eu-west-1.amazonaws.com", "s3-us-west-2.amazonaws.com"):
+    assert "public_hosting_link" in scan(f'<a href="https://{host}/x">x</a>')["signals"], host
+assert "public_hosting_link" not in scan('<a href="https://maps.googleapis.com/x">x</a>')["signals"]
+assert scan('<a href="https://me.github.io/x">x</a>', "Me <a@me.github.io>")["level"] == "clean"
 
 # Stronger tricks
 r = scan('<a href="https://evil.ru/x">https://www.paypal.com/login</a>')
@@ -63,6 +76,16 @@ with tempfile.TemporaryDirectory() as tmp:
     assert set(got) == {"mbox", "a.emlx", "b.eml", "c.msg"}, got
     assert got["c.msg"] is None and got["a.emlx"] == mail
     assert all(email.message_from_bytes(r)["Subject"] == "hi" for r in got.values() if r)
+
+# Dropped files: any name or extension works for real mail, anything else is never "clean"
+with tempfile.TemporaryDirectory() as tmp:
+    good, bad = Path(tmp) / "Pay now (1).txt", Path(tmp) / "mail.pdf"
+    good.write_bytes(mail)
+    bad.write_bytes(b"%PDF-1.7\njunk")
+    script = Path(__file__).with_name("scan_mail.py")
+    out = json.loads(subprocess.run([sys.executable, str(script), str(good), str(bad)],
+                                    stdout=subprocess.PIPE, check=True).stdout)
+    assert out["scanned"] == 1 and "mail.pdf" in out["could_not_scan"][0]["id"], out
 
 # Saving a login keeps existing entries and refuses to add a second one for the same host
 with tempfile.TemporaryDirectory() as tmp, mock.patch.dict("os.environ", HOME=tmp, USERPROFILE=tmp):

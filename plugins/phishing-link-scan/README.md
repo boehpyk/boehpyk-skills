@@ -61,7 +61,8 @@ See the [guide](GUIDE.md#using-claude-desktop).
 
 ## Checking a single message
 
-Save the message as a file and ask about it:
+Save the message as a file, drop it into the Claude window and ask "Is this legit?".
+Naming the file works too:
 
 ```
 Is ~/Downloads/message.eml legit?
@@ -88,6 +89,7 @@ Is ~/Downloads/message.eml legit?
 - Link text that shows one address and opens another
 - Brand names on domains the brand does not own (`paypal.com.evil.ru`)
 - Lookalike (punycode) domains, IP-address links, `user@host` tricks, shorteners
+- Pages on free hosting and public file storage (`storage.googleapis.com`, `github.io`)
 - Forms inside mail, `javascript:` and `data:` links
 - Failed SPF, DKIM or DMARC, and a Reply-To on another domain
 
