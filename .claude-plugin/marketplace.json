@@ -14,6 +14,15 @@
       },
       "category": "performance",
       "source": "./plugins/php-memory-audit"
+    },
+    {
+      "name": "phishing-link-scan",
+      "description": "Scans incoming mail (IMAP or .eml/mbox files) for phishing links: domains unrelated to the sender, link text that hides the real target, brand impersonation, lookalike domains, failed SPF/DKIM/DMARC. Produces a report, never opens links or changes the mailbox.",
+      "author": {
+        "name": "Igor Bulygin"
+      },
+      "category": "security",
+      "source": "./plugins/phishing-link-scan"
     }
   ]
 }

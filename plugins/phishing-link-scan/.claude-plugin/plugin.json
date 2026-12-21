@@ -1,0 +1,11 @@
+{
+  "name": "phishing-link-scan",
+  "description": "Scans incoming mail (IMAP or .eml/mbox files) for phishing links, such as links whose domain has nothing to do with the sender",
+  "version": "1.0.0",
+  "author": {
+    "name": "Igor Bulygin"
+  },
+  "homepage": "https://github.com/boehpyk/boehpyk-skills",
+  "license": "MIT",
+  "keywords": ["email", "phishing", "security", "imap", "links", "audit"]
+}

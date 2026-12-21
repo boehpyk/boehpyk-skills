@@ -21,6 +21,7 @@ Then install whichever you want:
 | Plugin | What it does |
 |---|---|
 | [**php-memory-audit**](plugins/php-memory-audit) | Audits a Symfony/Doctrine or Laravel/Eloquent codebase for the patterns that cause memory exhaustion and OOM crashes — full entity hydration, identity maps never cleared in loops, N+1 lazy loads, unescaped `LIKE` wildcards, `flush()` inside post-events. Produces a ranked findings report, not edits. |
+| [**phishing-link-scan**](plugins/phishing-link-scan) | Scans incoming mail (IMAP or `.eml`/`.mbox` files) for phishing links — domains unrelated to the sender, link text that hides the real target, brand impersonation, lookalike domains. Produces a report, never opens links or changes the mailbox. |
 
 ## Installing a skill by hand
 
