@@ -9,6 +9,9 @@ combines it with stronger signals and has Claude judge the result.
 
 ## Getting started
 
+**New to terminals or app passwords?** Follow the [step-by-step guide for
+beginners](GUIDE.md) instead. It explains every step, the report, and common errors.
+
 Works on Windows, macOS and Linux. Needs Python 3.9 or later, no packages.
 
 **1. Install the skill** in Claude Code:
