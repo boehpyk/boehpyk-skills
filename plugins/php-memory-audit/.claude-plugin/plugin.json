@@ -3,7 +3,7 @@
   "description": "Audits PHP codebases (Symfony/Doctrine, Laravel/Eloquent) for the patterns that cause memory exhaustion and OOM crashes in production",
   "version": "1.0.0",
   "author": {
-    "name": "boehpyk"
+    "name": "Igor Bulygin"
   },
   "homepage": "https://github.com/boehpyk/boehpyk-skills",
   "license": "MIT",
