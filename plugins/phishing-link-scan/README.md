@@ -7,13 +7,67 @@ It starts from one question: **does this link have anything to do with the
 sender?** On its own that rule flags half of all newsletters, so the skill
 combines it with stronger signals and has Claude judge the result.
 
-## Install
-
-```
-/plugin install phishing-link-scan --marketplace boehpyk/boehpyk-skills
-```
+## Getting started
 
 Works on Windows, macOS and Linux. Needs Python 3.9 or later, no packages.
+
+**1. Install the skill** in Claude Code:
+
+```
+/plugin marketplace add boehpyk/boehpyk-skills
+/plugin install phishing-link-scan@boehpyk-skills
+```
+
+**2. Connect your mailbox** (skip this if you only want to check saved messages).
+Create an app password with your mail provider, then ask Claude:
+
+```
+Give me the setup command for phishing-link-scan
+```
+
+Run that command in your own terminal, not through Claude, so your password stays
+out of the chat. It asks for your address and app password, tests the login, and
+saves it as plain text in `~/.netrc`. Use an app password, not your main one:
+you can revoke it at any time.
+
+If you cloned this repo, the command from its root is (on Windows, `py -3`
+instead of `python3`):
+
+```bash
+python3 plugins/phishing-link-scan/skills/phishing-link-scan/scripts/scan_mail.py --setup
+```
+
+**3. Ask Claude to scan:**
+
+```
+Check my inbox for phishing from the last week.
+```
+
+You get a report that sorts flagged messages into phishing, unclear and probably
+fine, with the reasons. Nothing in your mailbox is changed.
+
+## Checking a single message
+
+Save the message as a file and ask about it:
+
+```
+Is ~/Downloads/message.eml legit?
+```
+
+- **Gmail on the web:** message menu, "Download original"
+- **Apple Mail:** drag the message to the desktop
+- **Thunderbird:** File > Save As
+- **Outlook:** save as `.eml` from new Outlook or the web version
+
+`.emlx` (Apple Mail) and `.mbox` (Apple Mail, Thunderbird) files work too.
+
+## Which mailboxes work
+
+| Provider | Mailbox scan |
+|---|---|
+| Gmail, iCloud | Yes, with an app password |
+| Other providers with IMAP | Yes, if they accept a password or app password |
+| Outlook.com, Microsoft 365 | No, Microsoft no longer accepts passwords over IMAP. Save messages as `.eml` instead |
 
 ## What it looks for
 
@@ -25,27 +79,6 @@ Works on Windows, macOS and Linux. Needs Python 3.9 or later, no packages.
 - Failed SPF, DKIM or DMARC, and a Reply-To on another domain
 
 Outlook Safe Links, Google redirects and Proofpoint v3 links are unwrapped first.
-
-## Use
-
-```
-Check my inbox for phishing from the last week.
-Is ~/Downloads/message.eml legit?
-```
-
-To scan a mailbox, save its login once. Ask Claude for the setup command, or run
-this in your own terminal (`py -3` instead of `python3` on Windows):
-
-```bash
-python3 skills/phishing-link-scan/scripts/scan_mail.py --setup
-```
-
-It tests the login, then stores it as plain text in `~/.netrc`. Use an app
-password, not your main one: you can revoke it at any time.
-
-Outlook.com and Microsoft 365 no longer accept passwords over IMAP. For those,
-save messages as `.eml` and scan the files. `.emlx` (Apple Mail) and `.mbox`
-(Apple Mail, Thunderbird) work too.
 
 ## Safety
 
